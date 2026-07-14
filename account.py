@@ -15,8 +15,8 @@ class Move(metaclass=PoolMeta):
     @classmethod
     def __setup__(cls):
         super().__setup__()
-        if 'post_number' not in cls._check_modify_exclude:
-            cls._check_modify_exclude.add('post_number')
+        if 'number' not in cls._check_modify_exclude:
+            cls._check_modify_exclude.add('number')
 
 
 class RenumberMovesStart(ModelView):
@@ -51,7 +51,7 @@ class RenumberMoves(Wizard):
     def do_renumber(self, action):
         pool = Pool()
         Move = pool.get('account.move')
-        Sequence = pool.get('ir.sequence')
+        Sequence = pool.get('ir.sequence.strict')
         Warning = pool.get('res.user.warning')
 
         draft_moves = Move.search([
@@ -65,10 +65,10 @@ class RenumberMoves(Wizard):
                     gettext('account_move_renumber.draft_moves_in_fiscalyear',
                         fiscalyear=self.start.fiscalyear.rec_name))
 
-        sequences = set([self.start.fiscalyear.post_move_sequence])
+        sequences = set([self.start.fiscalyear.move_sequence])
         for period in self.start.fiscalyear.periods:
-            if period.post_move_sequence:
-                sequences.add(period.post_move_sequence)
+            if period.move_sequence:
+                sequences.add(period.move_sequence)
         sequences = list(filter(None, sequences))
 
         Sequence.write(sequences, {
@@ -77,7 +77,7 @@ class RenumberMoves(Wizard):
 
         moves_to_renumber = Move.search([
                 ('period.fiscalyear', '=', self.start.fiscalyear.id),
-                ('post_number', '!=', None),
+                ('number', '!=', None),
                 ],
             order=[
                 ('date', 'ASC'),
@@ -90,13 +90,13 @@ class RenumberMoves(Wizard):
         for move in moves_to_renumber:
             if move == first_move:
                 number_next_old = (
-                    move.period.post_move_sequence_used.number_next)
+                    move.period.move_sequence_used.number_next)
                 Sequence.write(sequences, {
                         'number_next': 1,
                         })
                 to_write.extend(([move], {
-                            'post_number': (
-                                move.period.post_move_sequence_used.get()),
+                            'number': (
+                                move.period.move_sequence_used.get()),
                             }))
                 Sequence.write(sequences, {
                         'number_next': number_next_old,
@@ -105,20 +105,20 @@ class RenumberMoves(Wizard):
             if move == last_move:
                 continue
             to_write.extend(([move], {
-                        'post_number': (
-                            move.period.post_move_sequence_used.get()),
+                        'number': (
+                            move.period.move_sequence_used.get()),
                         }))
         if last_move:
             to_write.extend(([last_move], {
-                        'post_number': (
-                            last_move.period.post_move_sequence_used.get()),
+                        'number': (
+                            last_move.period.move_sequence_used.get()),
                         }))
         if to_write:
             Move.write(*to_write)
 
         action['pyson_domain'] = PYSONEncoder().encode([
             ('period.fiscalyear', '=', self.start.fiscalyear.id),
-            ('post_number', '!=', None),
+            ('number', '!=', None),
             ])
         return action, {}
 

@@ -74,10 +74,10 @@ Check post numbers::
     >>> moves = Move.find([], order=[('id', 'ASC')])
     >>> len(moves)
     10
-    >>> all(move.post_number == str(i + 1) for i, move in enumerate(moves))
+    >>> all(move.number == str(i + 1) for i, move in enumerate(moves))
     True
     >>> moves = Move.find([], order=[('date', 'ASC'), ('id', 'ASC')])
-    >>> all(move.post_number == str(i + 1) for i, move in enumerate(moves))
+    >>> all(move.number == str(i + 1) for i, move in enumerate(moves))
     False
 
 Renumber moves::
@@ -92,7 +92,7 @@ Check post numbers after renumbering::
     >>> moves = Move.find([], order=[('date', 'ASC'), ('id', 'ASC')])
     >>> len(moves)
     10
-    >>> all(move.post_number == str(i + 1) for i, move in enumerate(moves))
+    >>> all(move.number == str(i + 1) for i, move in enumerate(moves))
     True
-    >>> moves[-1].post_number
+    >>> moves[-1].number
     '10'
