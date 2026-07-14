@@ -16,7 +16,7 @@ class Move(metaclass=PoolMeta):
     def __setup__(cls):
         super().__setup__()
         if 'post_number' not in cls._check_modify_exclude:
-            cls._check_modify_exclude.append('post_number')
+            cls._check_modify_exclude.add('post_number')
 
 
 class RenumberMovesStart(ModelView):
